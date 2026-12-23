@@ -1,0 +1,159 @@
+name: Sonde FFF
+
+# Sonde : la FFF (api-dofa.fff.fr, protégée par Akamai) accepte-t-elle
+# les requêtes venant des serveurs GitHub Actions ?
+# Résultat visible dans l'onglet Actions (log + résumé) et committé
+# dans sonde/rapport-fff.json et sonde/rapport-fff.md
+
+on:
+  workflow_dispatch:        # déclenchement manuel (onglet Actions > Sonde FFF > Run workflow)
+  schedule:
+    - cron: "30 6 * * *"    # tous les jours à 06:30 UTC (07:30 heure de Paris)
+
+permissions:
+  contents: write           # pour enregistrer le rapport dans le dépôt
+
+jobs:
+  sonde:
+    runs-on: ubuntu-latest
+    env:
+      CLUB_FFF: "503033"    # ES La Ciotat
+      ORIGIN_PAGES: "https://${{ github.repository_owner }}.github.io"
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Sonde HTTP depuis le runner GitHub
+        run: |
+          python3 - <<'PY'
+          import datetime, json, os, re, urllib.request, urllib.error
+
+          CLUB = os.environ["CLUB_FFF"]
+          ORIGIN = os.environ["ORIGIN_PAGES"]
+          UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) "
+                "Chrome/126.0.0.0 Safari/537.36")
+
+          def get(url, extra=None):
+              info = {"url": url, "status": None, "erreur": None,
+                      "content_type": None, "acao": None, "taille": None,
+                      "apercu": None, "akamai": None}
+              headers = {"User-Agent": UA,
+                         "Accept": "application/json,text/plain,*/*",
+                         "Accept-Language": "fr-FR,fr;q=0.9"}
+              if extra:
+                  headers.update(extra)
+              req = urllib.request.Request(url, headers=headers)
+              try:
+                  try:
+                      with urllib.request.urlopen(req, timeout=30) as r:
+                          corps, h, st = r.read(2048), r.headers, r.status
+                  except urllib.error.HTTPError as e:
+                      corps, h, st = e.read(2048), e.headers, e.code
+              except Exception as e:
+                  info["erreur"] = type(e).__name__ + ": " + str(e)
+                  return info, b""
+              info.update(status=st, content_type=h.get("Content-Type"),
+                          acao=h.get("Access-Control-Allow-Origin"),
+                          akamai=h.get("x-reference-error"),
+                          taille=len(corps),
+                          apercu=corps[:150].decode("utf-8", "replace"))
+              return info, corps
+
+          urls = [
+              ("fiche club (.json)",        "https://api-dofa.fff.fr/api/clubs/" + CLUB + ".json?filter="),
+              ("equipes du club (.json)",   "https://api-dofa.fff.fr/api/clubs/" + CLUB + "/equipes.json?filter="),
+              ("site public www.fff.fr",     "https://www.fff.fr/"),
+              ("ancien schema /api/club/…", "https://api-dofa.fff.fr/api/club/" + CLUB),
+              ("nouveau host prd-aws",      "https://api-dofa.prd-aws.fff.fr/api/clubs/" + CLUB + ".json?filter="),
+          ]
+          resultats = []
+          for libelle, u in urls:
+              info, corps = get(u)
+              info["libelle"] = libelle
+              resultats.append(info)
+              print("[%s] %s : %s" % (info["status"] or "ERR", libelle, u))
+
+          # Variante avec entête Origin : observe les en-têtes CORS
+          info_cors, _ = get(urls[0][1], {"Origin": ORIGIN})
+          info_cors["libelle"] = "fiche club + Origin " + ORIGIN
+          resultats.append(info_cors)
+
+          # Si la liste des equipes passe, sonde les matchs de la 1re equipe
+          eq_info = resultats[1]
+          if eq_info["status"] == 200:
+              info_eq_full, corps_eq = get(eq_info["url"])
+              texte = corps_eq.decode("utf-8", "replace")
+              m = (re.search(r'"eqNo"\s*:\s*(\d+)', texte)
+                   or re.search(r'"(?:numero|no)"\s*:\s*(\d+)', texte))
+              if m:
+                  team_id = m.group(1)
+                  for libelle, u in [
+                      ("matchs equipe " + team_id,
+                       "https://api-dofa.fff.fr/api/clubs/" + CLUB + "/equipes/" + team_id + "/matchs"),
+                      ("matchs equipe " + team_id + " (.json)",
+                       "https://api-dofa.fff.fr/api/clubs/" + CLUB + "/equipes/" + team_id + "/matchs.json?filter="),
+                  ]:
+                      info, _ = get(u)
+                      info["libelle"] = libelle
+                      resultats.append(info)
+                      print("[%s] %s : %s" % (info["status"] or "ERR", libelle, u))
+              else:
+                  print("Structure equipes non reconnue ; extrait : "
+                        + texte[:300].replace("\n", " "))
+
+          # Verdict
+          api_ok = [r for r in resultats
+                    if r["status"] == 200 and "api-dofa" in r["url"]]
+          if api_ok:
+              verdict = "ACCEPTÉE : au moins un endpoint api-dofa.fff.fr répond 200 depuis GitHub"
+          else:
+              verdict = ("BLOQUÉE : aucun endpoint api-dofa.fff.fr ne répond 200 "
+                         "depuis les serveurs GitHub (voir codes dans le rapport)")
+          print("\nVERDICT : " + verdict)
+
+          # Adresse IP sortante du runner (preuve)
+          try:
+              with urllib.request.urlopen("https://api.ipify.org", timeout=10) as r:
+                  ip_out = r.read().decode()
+          except Exception:
+              ip_out = "inconnue"
+
+          horodatage = datetime.datetime.now(datetime.timezone.utc).isoformat()
+          rapport = {"horodatage_utc": horodatage,
+                     "ip_sortante_runner": ip_out,
+                     "verdict": verdict,
+                     "resultats": resultats}
+          os.makedirs("sonde", exist_ok=True)
+          with open("sonde/rapport-fff.json", "w", encoding="utf-8") as f:
+              json.dump(rapport, f, ensure_ascii=False, indent=2)
+
+          lignes = ["# Rapport de la sonde FFF", "",
+                    "- Horodatage (UTC) : " + horodatage,
+                    "- IP sortante du runner GitHub : " + ip_out,
+                    "- **Verdict : " + verdict + "**", "",
+                    "| Test | Code HTTP | Type | ACAO | Akamai | Erreur |",
+                    "|---|---|---|---|---|---|"]
+          for r in resultats:
+              lignes.append("| %s | %s | %s | %s | %s | %s |" % (
+                  r["libelle"], r["status"] or "-", r["content_type"] or "-",
+                  r["acao"] or "-", "oui" if r["akamai"] else "-", r["erreur"] or "-"))
+          with open("sonde/rapport-fff.md", "w", encoding="utf-8") as f:
+              f.write("\n".join(lignes) + "\n")
+
+          with open(os.environ.get("GITHUB_STEP_SUMMARY", "/dev/null"), "a",
+                    encoding="utf-8") as f:
+              f.write("\n".join(lignes) + "\n")
+          PY
+
+      - name: Enregistrer le rapport dans le dépôt
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sonde/rapport-fff.json sonde/rapport-fff.md
+          if git diff --cached --quiet; then
+            echo "Rien à enregistrer"
+          else
+            git commit -m "Sonde FFF du $(date -u +'%Y-%m-%d %H:%M') UTC"
+            git push
+          fi
