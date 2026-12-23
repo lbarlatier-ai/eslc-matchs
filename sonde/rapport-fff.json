@@ -1,0 +1,73 @@
+{
+  "horodatage_utc": "2026-12-23T15:50:44.891410+00:00",
+  "ip_sortante_runner": "20.171.3.226",
+  "verdict": "BLOQUÉE : aucun endpoint api-dofa.fff.fr ne répond 200 depuis les serveurs GitHub (voir codes dans le rapport)",
+  "resultats": [
+    {
+      "url": "https://api-dofa.fff.fr/api/clubs/503033.json?filter=",
+      "status": 403,
+      "erreur": null,
+      "content_type": "text/html",
+      "acao": null,
+      "taille": 2048,
+      "apercu": "<!doctype html><html lang=fr><meta charset=UTF-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Fédération française de fo",
+      "akamai": "18.8f6d3e17.1798041043.57e5ed22",
+      "libelle": "fiche club (.json)"
+    },
+    {
+      "url": "https://api-dofa.fff.fr/api/clubs/503033/equipes.json?filter=",
+      "status": 403,
+      "erreur": null,
+      "content_type": "text/html",
+      "acao": null,
+      "taille": 2048,
+      "apercu": "<!doctype html><html lang=fr><meta charset=UTF-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Fédération française de fo",
+      "akamai": "18.8f6d3e17.1798041044.57e5f66f",
+      "libelle": "equipes du club (.json)"
+    },
+    {
+      "url": "https://www.fff.fr/",
+      "status": 403,
+      "erreur": null,
+      "content_type": "text/html",
+      "acao": null,
+      "taille": 2048,
+      "apercu": "<!doctype html><html lang=fr><meta charset=UTF-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Fédération française de fo",
+      "akamai": "18.8f6d3e17.1798041044.57e5fa59",
+      "libelle": "site public www.fff.fr"
+    },
+    {
+      "url": "https://api-dofa.fff.fr/api/club/503033",
+      "status": 403,
+      "erreur": null,
+      "content_type": "text/html",
+      "acao": null,
+      "taille": 2048,
+      "apercu": "<!doctype html><html lang=fr><meta charset=UTF-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Fédération française de fo",
+      "akamai": "18.836d3e17.1798041044.afbfa33d",
+      "libelle": "ancien schema /api/club/…"
+    },
+    {
+      "url": "https://api-dofa.prd-aws.fff.fr/api/clubs/503033.json?filter=",
+      "status": null,
+      "erreur": "URLError: <urlopen error [Errno -2] Name or service not known>",
+      "content_type": null,
+      "acao": null,
+      "taille": null,
+      "apercu": null,
+      "akamai": null,
+      "libelle": "nouveau host prd-aws"
+    },
+    {
+      "url": "https://api-dofa.fff.fr/api/clubs/503033.json?filter=",
+      "status": 403,
+      "erreur": null,
+      "content_type": "text/html",
+      "acao": null,
+      "taille": 2048,
+      "apercu": "<!doctype html><html lang=fr><meta charset=UTF-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Fédération française de fo",
+      "akamai": "18.8f6d3e17.1798041044.57e5ff45",
+      "libelle": "fiche club + Origin https://lbarlatier-ai.github.io"
+    }
+  ]
+}
