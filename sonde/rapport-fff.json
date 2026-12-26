@@ -1,6 +1,6 @@
 {
-  "horodatage_utc": "2026-12-25T07:38:00.419915+00:00",
-  "ip_sortante_runner": "20.81.159.131",
+  "horodatage_utc": "2026-12-26T07:27:54.365544+00:00",
+  "ip_sortante_runner": "48.214.149.54",
   "verdict": "BLOQUÉE : aucun endpoint api-dofa.fff.fr ne répond 200 depuis les serveurs GitHub (voir codes dans le rapport)",
   "resultats": [
     {
@@ -11,7 +11,7 @@
       "acao": null,
       "taille": 2048,
       "apercu": "<!doctype html><html lang=fr><meta charset=UTF-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Fédération française de fo",
-      "akamai": "18.48c83017.1798184279.a69fdcd2",
+      "akamai": "18.9c51c317.1798270073.c54d2c96",
       "libelle": "fiche club (.json)"
     },
     {
@@ -22,7 +22,7 @@
       "acao": null,
       "taille": 2048,
       "apercu": "<!doctype html><html lang=fr><meta charset=UTF-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Fédération française de fo",
-      "akamai": "18.48c83017.1798184279.a69fdd5d",
+      "akamai": "18.9f51c317.1798270073.978c5d44",
       "libelle": "equipes du club (.json)"
     },
     {
@@ -33,7 +33,7 @@
       "acao": null,
       "taille": 2048,
       "apercu": "<!doctype html><html lang=fr><meta charset=UTF-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Fédération française de fo",
-      "akamai": "18.44c83017.1798184280.a6067a9",
+      "akamai": "18.9f51c317.1798270073.978c5f2f",
       "libelle": "site public www.fff.fr"
     },
     {
@@ -44,7 +44,7 @@
       "acao": null,
       "taille": 2048,
       "apercu": "<!doctype html><html lang=fr><meta charset=UTF-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Fédération française de fo",
-      "akamai": "18.44c83017.1798184280.a6068b8",
+      "akamai": "18.9f51c317.1798270074.978c5fcb",
       "libelle": "ancien schema /api/club/…"
     },
     {
@@ -66,7 +66,7 @@
       "acao": null,
       "taille": 2048,
       "apercu": "<!doctype html><html lang=fr><meta charset=UTF-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Fédération française de fo",
-      "akamai": "18.44c83017.1798184280.a606ba8",
+      "akamai": "18.9f51c317.1798270074.978c630e",
       "libelle": "fiche club + Origin https://lbarlatier-ai.github.io"
     }
   ]
