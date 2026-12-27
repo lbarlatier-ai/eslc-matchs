@@ -1,7 +1,7 @@
 # Rapport de la sonde FFF
 
-- Horodatage (UTC) : 2026-12-26T07:27:54.365544+00:00
-- IP sortante du runner GitHub : 48.214.149.54
+- Horodatage (UTC) : 2026-12-27T07:28:10.624034+00:00
+- IP sortante du runner GitHub : 3.41.210.136
 - **Verdict : BLOQUÉE : aucun endpoint api-dofa.fff.fr ne répond 200 depuis les serveurs GitHub (voir codes dans le rapport)**
 
 | Test | Code HTTP | Type | ACAO | Akamai | Erreur |
